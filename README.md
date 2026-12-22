@@ -3,64 +3,42 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-A simple TypeScript + Vite boilerplate to create games with [melonJS](https://github.com/melonjs/melonJS).
+> **This repository is archived.** Its template now ships with [`create-melonjs`](https://github.com/melonjs/melonJS/tree/master/packages/create-melonjs), in the melonJS repository, where it is tested against every change to melonJS.
 
-Built with:
-- [melonJS 2](https://github.com/melonjs/melonJS) — lightweight HTML5 game engine
-- [TypeScript](https://www.typescriptlang.org) — type-safe JavaScript
-- [Vite](https://vitejs.dev) — fast dev server and bundler
-- melonJS [debug plugin](https://github.com/melonjs/debug-plugin) — auto-loaded in development mode
+## A new game
 
-## Prerequisites
-
-Ensure you have [Node.js](http://nodejs.org/) installed, then install dependencies:
-
-    npm install
-
-## Usage
-
-- `npm run dev` — start the dev server at `localhost:5173`
-- `npm run build` — generate a production build in the `dist` folder
-- `npm run preview` — preview the production build locally
-
-If everything goes well, you should see this:
-
-![boilerplate-helloworld](https://user-images.githubusercontent.com/4033090/134762171-6e1fac3d-8b41-4665-890b-daa217ba61dc.png)
-
-## Folder structure
-
-```
-src/
-├── data/                  # game assets
-│   ├── bgm/               # background music
-│   ├── fnt/               # bitmap fonts
-│   ├── img/               # images and spritesheets
-│   ├── map/               # Tiled map files
-│   └── sfx/               # sound effects
-├── scripts/
-│   ├── renderables/       # game objects (player, enemies, etc.)
-│   └── stage/             # game screens (title, play, etc.)
-├── index.ts               # entry point
-├── index.css              # base styles
-└── manifest.ts            # asset list for the melonJS preloader
+```bash
+npm create melonjs@latest my-game
 ```
 
-## Prefer JavaScript?
+or `pnpm create melonjs my-game`, `yarn create melonjs my-game`, `bun create melonjs my-game`.
 
-This boilerplate works with plain JavaScript too. Just rename `.ts` files to `.js` — TypeScript is optional, not required. Vite handles both seamlessly.
+The command asks for the game's name, 2D or 3D, whether to install the dependencies and whether to create a git repository. A new game gets:
 
-## Debug Plugin
+- the latest melonJS, set up with `new Application()` and `await app.init()`
+- a 2D starter, or a 3D one with a `Camera3d`, lights and a glTF model
+- the melonJS [inspector](https://github.com/melonjs/melonJS/tree/master/packages/inspector-plugin) in development, in place of the debug panel: press **I** to look inside the running game
+- plugins added with one command, such as `npm create melonjs@latest add spine`
+- the same Vite setup, Electron build and folders as this boilerplate
 
-The boilerplate includes the melonJS [debug plugin](https://github.com/melonjs/debug-plugin), which is automatically loaded in development mode.
+See the [create-melonjs README](https://github.com/melonjs/melonJS/tree/master/packages/create-melonjs#readme) for the rest, including an MCP server for a coding assistant.
 
-The debug panel is hidden by default and can be toggled with the **S** key. See the [plugin docs](https://github.com/melonjs/debug-plugin/blob/main/README.md) for details.
+## A game made from this boilerplate
+
+It keeps working. Three fixes made in the new template are worth carrying over:
+
+- **The build only worked at the root of a site.** `src/manifest.ts` gave the assets absolute paths (`/data/img/...`), which break once the game is served from a folder (itch.io, GitHub Pages) or from Electron's files. Make them relative: `data/img/...`.
+- **The desktop build stopped at launch.** `src/electron/main.ts` is built as an ES module, where `__dirname` does not exist. Use `import.meta.dirname` in its place, build the main process and the preload script with `vite-plugin-electron/simple` (as in the new template's [`vite.electron.config.ts`](https://github.com/melonjs/melonJS/blob/master/packages/create-melonjs/template/vite.electron.config.ts)), and load `preload.mjs`.
+- **`pool.register()` is deprecated**, and printed a warning in every game. The boilerplate's `pool.register("mainPlayer", PlayerEntity)` can simply go: no map names that class. A class that a Tiled map does name is registered with `registerObjectClass("mainPlayer", PlayerEntity)`.
+
+Comparing your game with a new one made by `npm create melonjs` shows the rest.
 
 ## Need Help?
 
-- [Discord](https://discord.gg/aur7JMk) — chat with the community
-- [Forum](https://melonjs.discourse.group) — ask questions
-- [API Docs](https://melonjs.github.io/melonJS/) — full API reference
-- [Wiki](https://github.com/melonjs/melonJS/wiki) — tutorials and guides
+- [Discord](https://discord.gg/aur7JMk): chat with the community
+- [API Docs](https://melonjs.github.io/melonJS/): full API reference
+- [Examples](https://melonjs.github.io/melonJS/examples/)
+- [Wiki](https://github.com/melonjs/melonJS/wiki): tutorials and guides
 
 ## Credits
 
